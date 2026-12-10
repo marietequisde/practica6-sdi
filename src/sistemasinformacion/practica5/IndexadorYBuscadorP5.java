@@ -17,10 +17,11 @@ import org.apache.lucene.search.Query;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.search.ScoreDoc;
-import org.apache.lucene.search.TermQuery;
 import org.apache.lucene.search.TopDocs;
 
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.FileInputStream;
@@ -65,7 +66,7 @@ public class IndexadorYBuscadorP5 {
 		Document doc = new Document();
 		doc.add(new TextField("contenido", inputStreamReader));
 		doc.add(new StringField("path", path, Field.Store.YES));
-		indice.addDocument(doc);
+		indice.updateDocument(new Term("path", path), doc);
 	}
 
 	/**
@@ -111,17 +112,14 @@ public class IndexadorYBuscadorP5 {
 		DirectoryReader directoryReader = DirectoryReader.open(directorioDelIndice);
 		IndexSearcher buscador = new IndexSearcher(directoryReader);
 
-		int paginas = directoryReader.numDocs();
-
 		QueryParser queryParser = new QueryParser("contenido", analizador);
 		Query query = null;
 		try {
 			query = queryParser.parse(queryAsString);
-			TopDocs resultado = buscador.search(query, paginas * hitsPorPagina);
+			TopDocs resultado = buscador.search(query, 10);
 			ScoreDoc[] hits = resultado.scoreDocs;
-			Term term = ((TermQuery) query).getTerm();
 			
-			System.out.println("\nBuscando " + queryAsString + ": Encontrados " + hits.length + " hits.");
+			System.out.println("\nBuscando " + queryAsString + ": Encontrados " + resultado.totalHits + " hits.");
 			int i = 0;
 			for (ScoreDoc hit : hits) {
 				int docId = hit.doc;
@@ -130,9 +128,12 @@ public class IndexadorYBuscadorP5 {
 				System.out.println((++i) + ". " + doc.get("path") + "\t" + hit.score);
 			}
 			
-			long frecuencia = buscador.getIndexReader().totalTermFreq(term);
-			System.out.println("Aparece en " + buscador.getIndexReader().docFreq(term) + " documentos");
-			System.out.println("Frecuencia total: " + frecuencia);
+			Set<Term> terminos = new HashSet<Term>();
+			buscador.createNormalizedWeight(query, false).extractTerms(terminos);
+			for (Term term : terminos) {
+				System.out.println(term.text() + ": aparece en " + directoryReader.docFreq(term)
+						+ " documentos, frecuencia total " + directoryReader.totalTermFreq(term));
+			}
 			
 
 		} catch (ParseException e) {

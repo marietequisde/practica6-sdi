@@ -20,7 +20,9 @@ public class Practica5 {
 		Collection<String> ficheros = new ArrayList<String>();
 		File directorio = new File(path);
 		for (String fichero : directorio.list()) {
-			ficheros.add(path + "/" + fichero);
+			if (fichero.endsWith(".txt")) {
+				ficheros.add(path + "/" + fichero);
+			}
 		}
 
 		return indexadorYBuscador.crearIndiceEnUnDirectorio(ficheros);
