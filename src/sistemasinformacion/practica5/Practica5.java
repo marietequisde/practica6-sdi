@@ -14,7 +14,7 @@ public class Practica5 {
 
 	private static Directory indexDirectory(IndexadorYBuscadorP5 indexadorYBuscador) throws IOException {
 
-		System.out.print("Directory: ");
+		System.out.print("Directorio: ");
 		String path = s.nextLine();
 
 		Collection<String> ficheros = new ArrayList<String>();
@@ -29,16 +29,25 @@ public class Practica5 {
 
 	private static void searchTerm(IndexadorYBuscadorP5 indexadorYBuscador, Directory directorioDelIndiceCreado)
 			throws IOException {
-		System.out.print("Query: ");
-		String query = s.nextLine();
-		indexadorYBuscador.buscarQueryEnIndice(directorioDelIndiceCreado, 1, query);
+		if (directorioDelIndiceCreado != null) {
+			System.out.print("Query: ");
+			String query = s.nextLine();
+			indexadorYBuscador.buscarQueryEnIndice(directorioDelIndiceCreado, 1, query);			
+		} else {
+			System.out.println("Índice no creado.");
+		}
+
 	}
 
 	private static void addDocument(IndexadorYBuscadorP5 indexadorYBuscador, Directory directorioDelIndiceCreado)
 			throws IOException {
-		System.out.print("Path: ");
-		String path = s.nextLine();
-		indexadorYBuscador.indexarDocumento(directorioDelIndiceCreado, path);
+		if (directorioDelIndiceCreado != null) {
+			System.out.print("Path: ");
+			String path = s.nextLine();
+			indexadorYBuscador.indexarDocumento(directorioDelIndiceCreado, path);	
+		} else {
+			System.out.println("Índice no creado.");
+		}
 	}
 
 	public static void main(String[] args) throws IOException {
@@ -47,7 +56,7 @@ public class Practica5 {
 
 		int seleccion = -1;
 		while (seleccion != 4) {
-			System.out.println("1. Index a directory\n" + "2. Add a document to the index (optional)\n"
+			System.out.println("\n1. Index a directory\n" + "2. Add a document to the index (optional)\n"
 					+ "3. Search term\n" + "4. Exit");
 			System.out.print("Option: ");
 			seleccion = Integer.parseInt(s.nextLine());
@@ -64,7 +73,7 @@ public class Practica5 {
 			case 4:
 				break;
 			default:
-				System.out.println("Invalid.");
+				System.out.println("Opción no válida.");
 				break;
 			}
 		}

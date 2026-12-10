@@ -3,12 +3,12 @@ package sistemasinformacion.practica5;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.IndexWriterConfig;
+import org.apache.lucene.index.Term;
 import org.apache.lucene.document.TextField;
 import org.apache.lucene.document.StringField;
 import org.apache.lucene.document.Field;
 import org.apache.lucene.analysis.Analyzer;
-import org.apache.lucene.analysis.core.SimpleAnalyzer;
-
+import org.apache.lucene.analysis.es.SpanishAnalyzer;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.MMapDirectory;
 import org.apache.lucene.index.DirectoryReader;
@@ -17,6 +17,7 @@ import org.apache.lucene.search.Query;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.search.ScoreDoc;
+import org.apache.lucene.search.TermQuery;
 import org.apache.lucene.search.TopDocs;
 
 import java.util.Collection;
@@ -47,7 +48,7 @@ public class IndexadorYBuscadorP5 {
 	 * 
 	 */
 	public IndexadorYBuscadorP5() {
-		analizador = new SimpleAnalyzer();
+		analizador = new SpanishAnalyzer();
 	}
 
 	/**
@@ -78,6 +79,7 @@ public class IndexadorYBuscadorP5 {
 		Directory directorioAlmacenarIndice = new MMapDirectory(Paths.get(INDEXDIR));
 
 		IndexWriterConfig configuracionIndice = new IndexWriterConfig(analizador);
+		configuracionIndice.setOpenMode(IndexWriterConfig.OpenMode.CREATE);
 
 		indice = new IndexWriter(directorioAlmacenarIndice, configuracionIndice);
 
@@ -109,7 +111,7 @@ public class IndexadorYBuscadorP5 {
 		DirectoryReader directoryReader = DirectoryReader.open(directorioDelIndice);
 		IndexSearcher buscador = new IndexSearcher(directoryReader);
 
-		int paginas = directorioDelIndice.listAll().length;
+		int paginas = directoryReader.numDocs();
 
 		QueryParser queryParser = new QueryParser("contenido", analizador);
 		Query query = null;
@@ -117,15 +119,21 @@ public class IndexadorYBuscadorP5 {
 			query = queryParser.parse(queryAsString);
 			TopDocs resultado = buscador.search(query, paginas * hitsPorPagina);
 			ScoreDoc[] hits = resultado.scoreDocs;
-
+			Term term = ((TermQuery) query).getTerm();
+			
 			System.out.println("\nBuscando " + queryAsString + ": Encontrados " + hits.length + " hits.");
 			int i = 0;
 			for (ScoreDoc hit : hits) {
 				int docId = hit.doc;
-
 				Document doc = buscador.doc(docId);
+				
 				System.out.println((++i) + ". " + doc.get("path") + "\t" + hit.score);
 			}
+			
+			long frecuencia = buscador.getIndexReader().totalTermFreq(term);
+			System.out.println("Aparece en " + buscador.getIndexReader().docFreq(term) + " documentos");
+			System.out.println("Frecuencia total: " + frecuencia);
+			
 
 		} catch (ParseException e) {
 			throw new IOException(e);
